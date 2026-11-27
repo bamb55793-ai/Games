@@ -59,7 +59,8 @@ export default function App() {
   const [favorites, setFavorites] = useState(() => {
     try {
       const raw = localStorage.getItem(FAVORITES_STORAGE_KEY);
-      return raw ? JSON.parse(raw) : [];
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.filter((id) => typeof id === 'string') : [];
     } catch {
       return [];
     }
@@ -77,7 +78,15 @@ export default function App() {
   const [settings, setSettings] = useState(() => {
     try {
       const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
-      return raw ? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } : DEFAULT_SETTINGS;
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        return {
+          ...DEFAULT_SETTINGS,
+          ...parsed,
+          customTabTitle: typeof parsed.customTabTitle === 'string' ? parsed.customTabTitle : '',
+        };
+      }
+      return DEFAULT_SETTINGS;
     } catch {
       return DEFAULT_SETTINGS;
     }
@@ -132,7 +141,7 @@ export default function App() {
 
   useEffect(() => {
     if (settings.cloakPreset === 'custom') {
-      const customTitle = settings.customTabTitle.trim();
+      const customTitle = String(settings.customTabTitle || '').trim();
       document.title = customTitle || TAB_CLOAK_PRESETS[0].title;
       return;
     }
