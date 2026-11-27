@@ -62,6 +62,7 @@ function isSafeHttpOrRelativeUrl(rawUrl) {
   const trimmed = String(rawUrl || '').trim();
   if (!trimmed) return false;
   if (trimmed.startsWith('/')) return !trimmed.startsWith('//');
+  if (trimmed.startsWith('./')) return true;
   try {
     const parsed = new URL(trimmed);
     return parsed.protocol === 'https:' || parsed.protocol === 'http:';

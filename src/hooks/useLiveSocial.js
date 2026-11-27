@@ -36,36 +36,39 @@ export function useLiveSocial() {
     let unmounted = false;
     let attempt = 0;
 
-    async function fetchInitialStatus() {
+    async function checkBackendAndConnect() {
+      let hasBackend = false;
       try {
         const [presenceRes, ownerRes] = await Promise.all([
-          fetch('/api/presence'),
-          fetch('/api/owner/status'),
+          fetch('./api/presence'),
+          fetch('./api/owner/status'),
         ]);
-        if (presenceRes.ok) {
+        if (presenceRes.ok && (presenceRes.headers.get('content-type') || '').includes('application/json')) {
           const data = await presenceRes.json();
+          hasBackend = true;
           if (!unmounted && typeof data?.count === 'number') {
             setOnlineCount((prev) => (prev === null ? Math.max(1, data.count) : prev));
           }
         }
-        if (ownerRes.ok) {
+        if (ownerRes.ok && (ownerRes.headers.get('content-type') || '').includes('application/json')) {
           const oData = await ownerRes.json();
           if (!unmounted && typeof oData?.canClaim === 'boolean') {
             setOwnerStatus(oData);
           }
         }
       } catch {
-        // Ignore transient HTTP fallback errors
+        // Ignore transient HTTP fallback errors or static-only hosts
       }
+      return hasBackend;
     }
 
     async function restoreCookieSession() {
       try {
-        const res = await fetch('/api/auth/me', {
+        const res = await fetch('./api/auth/me', {
           credentials: 'same-origin',
           headers: { 'X-Requested-With': 'XMLHttpRequest' },
         });
-        if (!res.ok) return;
+        if (!res.ok || !(res.headers.get('content-type') || '').includes('application/json')) return;
         const data = await res.json();
         if (!unmounted && data?.authenticated && data?.user?.userId && data?.token) {
           sessionRef.current = {
@@ -206,7 +209,14 @@ export function useLiveSocial() {
     }
 
     void (async () => {
-      await Promise.all([fetchInitialStatus(), restoreCookieSession()]);
+      const hasBackend = await checkBackendAndConnect();
+      if (unmounted) return;
+      if (!hasBackend) {
+        setStatus('offline');
+        setOnlineCount(1);
+        return;
+      }
+      await restoreCookieSession();
       connect();
     })();
 
