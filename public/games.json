@@ -1,0 +1,13 @@
+[
+  {
+    "id": "cove-royale",
+    "title": "Cove Royale",
+    "thumbnailUrl": "/games/cove-royale-thumb.svg",
+    "iframeUrl": "/games/cove-royale.html",
+    "category": "Shooter",
+    "players": "1-48 Survivors",
+    "controls": "WASD · Mouse · F · R · M",
+    "description": "Drop onto a lush gridded island, smash wooden crates for weapons and armor, raid red-roofed cabins, and outlast rival survivors inside the shrinking zone.",
+    "featured": true
+  }
+]

@@ -1,0 +1,6 @@
+{
+  "name": "Recess Arcade",
+  "description": "Unblocked browser games catalog storing playable HTML5 games as iframes in a clean JSON file.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
